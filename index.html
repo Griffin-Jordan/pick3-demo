@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick 3 golf pool 2026 recap</title>
+<meta name="claude:search" content="A recap of a ten-person PGA Tour pick-three golf pool for the 2026 season, built from the league spreadsheet. It shows final standings by prize money, a season race chart, every player's picks and results for each tournament, and a preview of a phone pick screen that blocks golfers already used. A fantasy golf one-and-done style league dashboard and demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a clubhouse scoreboard. One column, summary first, condensed numerals, thin rules. */
+:root{
+  --bg:#f3f5ef; --surface:#ffffff; --ink:#17211b; --muted:#5b6a60; --line:#d8ded4;
+  --accent:#1d6a44; --accent-soft:#dcebe1; --ghost:#b9c2ba;
+  --warn:#8a5a00; --warn-bg:#f6ead0; --crit:#9c2b22; --crit-bg:#f6dcd8; --neutral-bg:#e9ede6;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1511; --surface:#17201a; --ink:#e7ede8; --muted:#9aa89f; --line:#2a352d;
+    --accent:#63c492; --accent-soft:#1f3529; --ghost:#46534a;
+    --warn:#e6b657; --warn-bg:#3a2f14; --crit:#f0958c; --crit-bg:#40201d; --neutral-bg:#232d26;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1511; --surface:#17201a; --ink:#e7ede8; --muted:#9aa89f; --line:#2a352d;
+  --accent:#63c492; --accent-soft:#1f3529; --ghost:#46534a;
+  --warn:#e6b657; --warn-bg:#3a2f14; --crit:#f0958c; --crit-bg:#40201d; --neutral-bg:#232d26;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+main{max-width:980px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:36px}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:2.5rem;line-height:1.05;text-transform:uppercase}
+h2{font-size:1.6rem;text-transform:uppercase}
+h3{font-size:1.2rem}
+p{margin:0;max-width:65ch}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:600}
+header{display:flex;flex-direction:column;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:18px}
+.tag{align-self:flex-start;font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:.85rem;background:var(--accent);color:var(--surface);padding:2px 8px;border-radius:3px}
+section{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+button{font:inherit;color:inherit}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* standings */
+.stand{display:flex;flex-direction:column}
+.srow{display:grid;grid-template-columns:2.2rem 5.5rem 1fr 6.5rem;align-items:center;gap:10px;padding:9px 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;width:100%}
+.srow:last-child{border-bottom:0}
+.srow:hover{background:var(--neutral-bg)}
+.srow[aria-pressed="true"]{background:var(--accent-soft)}
+.srow .rk{font-family:var(--display);font-size:1.25rem;font-weight:600;color:var(--muted)}
+.srow .nm{font-weight:600}
+.bar{height:10px;background:var(--neutral-bg);border-radius:0 4px 4px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ghost);border-radius:0 4px 4px 0}
+.srow[aria-pressed="true"] .bar i{background:var(--accent)}
+.srow .amt{text-align:right;font-size:1.2rem}
+.srow .sub{grid-column:2/-1;font-size:.85rem;color:var(--muted);margin-top:-6px}
+
+/* chart */
+.chartwrap{padding:14px;position:relative}
+svg{display:block;width:100%;height:auto}
+.axis text{fill:var(--muted);font-family:var(--body);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:5px;font-size:.85rem;line-height:1.3;white-space:nowrap;display:none;z-index:2}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.chip{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap;font-size:.92rem}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.chip .wk{font-family:var(--display);opacity:.75;margin-right:5px}
+
+/* event */
+.evhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card.me{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .top .num{font-size:1.25rem}
+.pick{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.95rem}
+.pick span:first-child{min-width:0;overflow-wrap:anywhere}
+.pill{flex:none;font-size:.8rem;padding:1px 8px;border-radius:999px;background:var(--neutral-bg);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.money{background:none;color:var(--ink);font-weight:600;padding-right:0}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.crit{background:var(--crit-bg);color:var(--crit)}
+.nopick{color:var(--crit);font-size:.95rem}
+.win{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:.78rem;color:var(--accent);font-weight:600}
+
+/* fixes */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{padding:14px;display:flex;flex-direction:column;gap:4px}
+.tile .num{font-size:2.4rem;line-height:1}
+.tile b{font-weight:600}
+
+/* phone mock */
+.split{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:720px){.split{grid-template-columns:1fr}h1{font-size:2rem}.srow{grid-template-columns:1.8rem 4.8rem 1fr 5.6rem;padding:9px 10px}}
+.phone{border:2px solid var(--ink);border-radius:22px;background:var(--surface);padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.phone .bar2{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px}
+.g{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:.93rem}
+.g.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.g.used{color:var(--muted);background:var(--neutral-bg)}
+.g.used span{text-decoration:line-through;text-decoration-color:var(--ghost)}
+.g small{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.fake{border:0;border-radius:8px;background:var(--accent);color:var(--surface);padding:9px;font-weight:600;text-align:center}
+ul.plain{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:8px;max-width:60ch}
+footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="tag">Demo · last season's data</span>
+  <h1>Pick 3 golf pool<br>2026 season recap</h1>
+  <p class="muted">Everything on this page was built from Mike's spreadsheet. The 2027 site would fill it in on its own: you pick on your phone, it pulls the prize money, and the standings update.</p>
+</header>
+
+<section aria-labelledby="h-stand">
+  <h2 id="h-stand">Final standings</h2>
+  <p class="muted" id="standnote"></p>
+  <div class="panel stand" id="stand"></div>
+</section>
+
+<section aria-labelledby="h-race">
+  <h2 id="h-race">Season race</h2>
+  <p class="muted">Running total of prize money after each event. Tap a name in the standings to follow that player.</p>
+  <div class="panel chartwrap"><div id="chart"></div><div class="tip" id="tip"></div></div>
+</section>
+
+<section aria-labelledby="h-ev">
+  <h2 id="h-ev">Tournament by tournament</h2>
+  <div class="chips" id="evchips" role="group" aria-label="Choose a tournament"></div>
+  <div class="evhead" id="evhead"></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section aria-labelledby="h-fix">
+  <h2 id="h-fix">What went wrong by hand</h2>
+  <p class="muted">Counted from last season's sheet. Each of these is something the site would prevent or do for us.</p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section aria-labelledby="h-pick">
+  <h2 id="h-pick">How picking would work in 2027</h2>
+  <div class="split">
+    <div class="phone" id="phone" aria-label="Preview of the pick screen"></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p><b id="mockwho"></b></p>
+      <ul class="plain">
+        <li>You get one personal link. Tap it and you are in. No password and no email login.</li>
+        <li>You choose from the real field for that week, so nobody picks a golfer who is not playing.</li>
+        <li>Golfers you have already used are greyed out, with the event you used them in.</li>
+        <li>If you have not picked, you get a text before the Wednesday deadline. Picks lock on their own.</li>
+        <li>Prize money comes in automatically when the tournament ends. During the rounds you see projected money.</li>
+        <li>Each tournament has a research page: the field, rankings, recent form and news.</li>
+        <li>Mike and Griffin can still fix anything by hand.</li>
+      </ul>
+      <p class="muted">This is a preview drawn from last season's data, not the working screen. The format for 2027 (which events, how many picks) is still up to the group.</p>
+    </div>
+  </div>
+</section>
+
+<footer>Source: 2026 PGA Season spreadsheet. Weekly totals are shown as entered in the sheet. Golfer names have been corrected to one spelling each.</footer>
+</main>
+<script>
+const DATA=
+{"players":["Mike","Rob","Joe","Griffin","Dan","Quinn","Kidwell","David","Brian","Janda"],"events":[{"name":"WM Phoenix Open","major":false,"dates":"Feb 5-8","purse":"9.6M","picks":[[["Sam Burns","MC"],["Hideki Matsuyama",1046400],["Keith Mitchell",34080]],[["Nick Taylor",62949],["Min Woo Lee",62949],["Sahith Theegala",122720]],[["Jordan Spieth","MC"],["Hideki Matsuyama",1046400],["Kurt Kitayama",82320]],[["Tom Kim",46800],["Sahith Theegala",122720],["Keith Mitchell",34080]],[["Tony Finau","MC"],["Garrick Higgo","MC"],["Ryo Hisatsune",242400]],[["Chris Gotterup",1728000],["Corey Conners","MC"],["Daniel Berger",160800]],[["Si Woo Kim",439680],["Sahith Theegala",122720],["Christiaan Bezuidenhout","MC"]],[["Chris Gotterup",1728000],["Brooks Koepka","MC"],["Si Woo Kim",439680]],[["Akshay Bhatia",439680],["Garrick Higgo","MC"],["Jordan Spieth","MC"]],[["Nick Taylor",62949],["Akshay Bhatia",439680],["Jake Knapp",300000]]],"totals":[1080480,248618,1128720,203600,242400,1888800,562400,2167680,439680,802629]},{"name":"AT&T Pebble Beach Pro-Am","major":false,"dates":"Feb 12-15","purse":"20M","picks":[[["Russell Henley",235000],["Sepp Straka",1760000],["Brian Harman",235000]],[["Chris Gotterup",78375],["Patrick Cantlay",342750],["Jason Day",162000]],[["Viktor Hovland",39750],["Patrick Cantlay",342750],["Jason Day",162000]],[["Russell Henley",235000],["Justin Rose",78375],["Nick Taylor",162000]],[["Patrick Cantlay",342750],["Si Woo Kim",57000],["Jason Day",162000]],[["Ryo Hisatsune",515000],["Max McGreevy",125200],["Tony Finau",292000]],[["Sepp Straka",1760000],["Maverick McNealy",125200],["Daniel Berger",33125]],[["Scottie Scheffler",877500],["Justin Rose",78375],["Robert MacIntyre",78375]],[["Rory McIlroy",342750],["Jake Knapp",515000],["Taylor Pendrith",104000]],[["Maverick McNealy",125200],["Rickie Fowler",235000],["Pierceson Coody",49250]]],"totals":[2230000,583125,544500,475375,561750,932200,1918325,1035250,961750,409450]},{"name":"Genesis Invitational","major":false,"dates":"Feb 19-22","purse":"20M","picks":[[["Patrick Cantlay",92250],["Matt Fitzpatrick",178250],["Wyndham Clark",78000]],[["Viktor Hovland",78000],["Akshay Bhatia",319000],["Jake Knapp",760000]],[["Xander Schauffele",603200],["Ryo Hisatsune",64000],["Sam Burns","MC"]],[["Hideki Matsuyama",136500],["Collin Morikawa",603200],["Cam Young",603200]],[["Tommy Fleetwood",603200],["Min Woo Lee",415000],["Hideki Matsuyama",136500]],[["Sahith Theegala",224500],["Ben Griffin",78000],["Si Woo Kim",109000]],[["Collin Morikawa",603200],["Min Woo Lee",415000],["Patrick Cantlay",92250]],[["Jake Knapp",760000],["Patrick Cantlay",92250],["Max Homa",92250]],[["Russell Henley","MC"],["Ben Griffin",78000],["Shane Lowry",178250]],[["Chris Gotterup","MC"],["Sam Burns","MC"],["Jordan Spieth",415000]]],"totals":[348500,1157000,667200,1342900,1154700,411500,1110450,944500,256250,415000]},{"name":"Arnold Palmer Invitational","major":false,"dates":"March 5-8","purse":"20M","picks":[[["Rory McIlroy","WD"],["Ludvig Aberg",1200000],["Corey Conners",109000]],[["Russell Henley",702000],["Jacob Bridgeman",261000],["Sepp Straka",373200]],[["Matt Fitzpatrick",78000],["Rickie Fowler",578000],["Sepp Straka",373200]],[["Scottie Scheffler",157000],["Min Woo Lee",702000],["Corey Conners",109000]],[["Rory McIlroy","WD"],["Ludvig Aberg",1200000],["Matt Fitzpatrick",78000]],[["Andrew Novak",90000],["Nick Taylor",90000],["Nico Echavarria",66000]],[["Tommy Fleetwood",56000],["Nicolai Hojgaard",157000],["Viktor Hovland",373200]],[["Ludvig Aberg",1200000],["Nicolai Hojgaard",157000],["Russell Henley",702000]],[["Viktor Hovland",373200],["Harris English",157000],["Kurt Kitayama",261000]],[["Sahith Theegala",702000],["Si Woo Kim",373200],["Ludvig Aberg",1200000]]],"totals":[1309000,1336200,1029200,968000,1278000,246000,586200,2059000,791200,2275200]},{"name":"THE PLAYERS Championship","major":false,"dates":"March 12-15","purse":"25M","picks":[[["Scottie Scheffler",271250],["Xander Schauffele",1725000],["Collin Morikawa","WD"]],[["Si Woo Kim",61083],["Collin Morikawa","WD"],["Ludvig Aberg",925000]],[["Scottie Scheffler",271250],["Si Woo Kim",61083],["Shane Lowry","MC"]],[["Xander Schauffele",1725000],["Viktor Hovland",409028],["Tommy Fleetwood",731250]],[["Xander Schauffele",1725000],["Collin Morikawa","WD"],["Shane Lowry","MC"]],[["Collin Morikawa","WD"],["Hideki Matsuyama",178750],["Shane Lowry","MC"]],[["Scottie Scheffler",271250],["Ludvig Aberg",925000],["Cam Young",4500000]],[["Collin Morikawa","WD"],["Min Woo Lee",128250],["Daniel Berger",52750]],[["Collin Morikawa","WD"],["Ludvig Aberg",925000],["Cam Young",4500000]],[["Collin Morikawa","WD"],["Daniel Berger",52750],["Russell Henley",409028]]],"totals":[1996250,986083,332333,2865278,1725000,178750,5696250,181000,5425000,461778]},{"name":"Valspar Championship","major":false,"dates":"March 19-22","purse":"9.1M","picks":[[["Justin Thomas",51142],["Max Homa","MC"],["Adam Hadwin","MC"]],[["Matt Fitzpatrick",1638000],["Brooks Koepka",108290],["Ryo Hisatsune",51142]],[["Brooks Koepka",108290],["Matt McCarty","MC"],["Justin Thomas",51142]],[["Ben Griffin","MC"],["Justin Thomas",51142],["Wyndham Clark","MC"]],[],[["JJ Spaun","MC"],["Jacob Bridgeman",161525],["Nicolai Hojgaard",20657]],[["Jacob Bridgeman",161525],["Austin Smotherman","MC"],["Ben Griffin","MC"]],[["Corey Conners",161525],["Justin Thomas",51142],["Sahith Theegala","MC"]],[["Jacob Bridgeman",161525],["Ryo Hisatsune",51142],["Alex Smalley",24115]],[["Nicolai Hojgaard",20657],["Blades Brown",35035],["Corey Conners",161525]]],"totals":[51142,1797432,159432,51142,0,182182,161525,212667,236782,217217]},{"name":"Texas Children's Houston Open","major":false,"dates":"March 26-29","purse":"9.9M","picks":[[["Stephan Jaeger",59625],["Ben Griffin",59625],["Jason Day",322988]],[["Michael Thorbjornsen",170775],["Kurt Kitayama",21879],["Nicolai Hojgaard",1079100]],[["Chris Gotterup",322988],["Min Woo Lee",584100],["Jake Knapp",322988]],[["Nico Echavarria","MC"],["Stephan Jaeger",59625],["Billy Horschel","MC"]],[["Tony Finau","USED"],["Sam Burns",96525],["Jake Knapp",322988]],[["Min Woo Lee",584100],["Sam Burns",96525],["Michael Thorbjornsen",170775]],[["Marco Penge","MC"],["Michael Thorbjornsen",170775],["Jake Knapp",322988]],[["Rickie Fowler","MC"],["Tony Finau",41085],["Michael Thorbjornsen",170775]],[["Marco Penge","MC"],["Rickie Fowler","MC"],["Brooks Koepka","MC"]],[["Min Woo Lee",584100],["Michael Thorbjornsen",170775],["Marco Penge","MC"]]],"totals":[442238,1271754,1230076,59625,419513,851400,493763,211860,0,754875]},{"name":"Valero Texas Open","major":false,"dates":"April 2-5","purse":"9.8M","picks":[[["Sudarshan Yellamaraju",159250],["Thorbjorn Olesen",24676],["Johnny Keefer","MC"]],[["Rickie Fowler","MC"],["Jordan Spieth",21364],["Robert MacIntyre",741533]],[["Russell Henley","MC"],["JJ Spaun",1764000],["Tony Finau",24676]],[],[["Sam Burns","DNP"],["Viktor Hovland","DNP"],["Akshay Bhatia","DNP"]],[["Russell Henley","MC"],["Keith Mitchell","MC"],["Rickie Fowler","MC"]],[["Rickie Fowler","MC"],["Keith Mitchell","MC"],["Ryo Hisatsune",296450]],[["Jordan Spieth",21364],["Sepp Straka","MC"],["Emiliano Grillo","MC"]],[["Robert MacIntyre",741533],["Sepp Straka","MC"],["Denny McCarthy","MC"]],[["Robert MacIntyre",741533],["Maverick McNealy","USED"],["Keith Mitchell","MC"]]],"totals":[183926,762897,1788676,0,0,0,296450,21364,741533,741533]},{"name":"The Masters","major":true,"dates":"April 9-12","purse":"TBD","picks":[[["Shane Lowry",146250],["Sungjae Im",69750],["Cam Smith","MC"]],[["Scottie Scheffler",2430000],["Bryson DeChambeau","MC"],["Xander Schauffele",630000]],[["Jon Rahm",101250],["Bryson DeChambeau","MC"],["Rory McIlroy",4500000]],[["Akshay Bhatia","MC"],["Ludvig Aberg",252000],["Bryson DeChambeau","MC"]],[["Scottie Scheffler",2430000],["Bryson DeChambeau","MC"],["Chris Gotterup",182250]],[["Tommy Fleetwood",121500],["Bryson DeChambeau","MC"],["Cam Young",1080000]],[["Bryson DeChambeau","MC"],["Matt Fitzpatrick",315000],["Justin Rose",1080000]],[["Jon Rahm",101250],["Akshay Bhatia","MC"],["Xander Schauffele",630000]],[["Jon Rahm",101250],["Xander Schauffele",630000],["Tommy Fleetwood",121500]],[["Bryson DeChambeau","MC"],["Hideki Matsuyama",427500],["Cam Young",1080000]]],"totals":[216000,3060000,4601250,252000,2612250,1201500,1395000,731250,852750,1507500]},{"name":"RBC Heritage","major":false,"dates":"April 16-19","purse":"20M","picks":[[["Ludvig Aberg","USED"],["Jordan Spieth",92444],["Denny McCarthy",34250]],[["Cam Young",142750],["Sam Burns",256694],["JJ Spaun",142750]],[["Robert MacIntyre",55300],["Ludvig Aberg",823333],["Maverick McNealy",256694]],[["Jake Knapp",31750],["Jordan Spieth",92444],["Keegan Bradley",399250]],[["Cam Young",142750],["Jordan Spieth",92444],["Russell Henley",142750]],[["Matt Fitzpatrick",3600000],["Xander Schauffele",399250],["Patrick Cantlay",555000]],[["Russell Henley",142750],["Jordan Spieth",92444],["JT Poston",36500]],[["Ryo Hisatsune",36500],["Sam Burns",256694],["Brian Harman",142750]],[["Scottie Scheffler",2160000],["Sudarshan Yellamaraju",43500],["Daniel Berger",55300]],[["Matt Fitzpatrick",3600000],["Sepp Straka",55300],["Jason Day",55300]]],"totals":[126694,542194,1135327,523444,377944,4554250,271694,435944,2258800,3710600]},{"name":"Truist Championship","major":false,"dates":"May 7-10","purse":"20M","picks":[[["Cam Young",500000],["Viktor Hovland",114417],["Si Woo Kim",40250]],[["Maverick McNealy",82188],["Keegan Bradley",242100],["Adam Scott",156643]],[["Keegan Bradley",242100],["Adam Scott",156643],["Nicolai Hojgaard",1760000]],[["Sepp Straka",41250],["Nicolai Hojgaard",1760000],["Tony Finau",114417]],[],[["Rory McIlroy",242100],["Ludvig Aberg",600000],["Harris English",156643]],[["Sudarshan Yellamaraju",242100],["Justin Thomas",420000],["Adam Scott",156643]],[["Adam Scott",156643],["Gary Woodland",310000],["Hideki Matsuyama",37000]],[["Adam Scott",156643],["Nicolai Hojgaard",1760000],["Ryan Fox",39500]],[["Harry Hall",600000]]],"totals":[654667,480931,2158743,1915667,0,998743,818743,503643,1956143,600000]},{"name":"PGA Championship","major":true,"dates":"May 14-17","purse":"TBD","picks":[[["Jon Rahm",1804000],["Bryson DeChambeau","MC"],["Nicolai Hojgaard",50348]],[["Rory McIlroy",637050],["Jon Rahm",1804000],["Jordan Spieth","USED"]],[["Cam Young",125523],["Justin Rose",496708],["Michael Thorbjornsen","MC"]],[["Rory McIlroy",637050],["Patrick Cantlay",78806],["Shane Lowry",50348]],[["Robert MacIntyre","MC"],["Brooks Koepka",34186],["Adam Scott","MC"]],[["Justin Rose",496708],["Scottie Scheffler",364763],["Viktor Hovland","MC"]],[["Jon Rahm",1804000],["Xander Schauffele",637050],["Hideki Matsuyama",125523]],[["Cam Young",125523],["Bryson DeChambeau","MC"],["Tyrrell Hatton","MC"]],[["Matt Fitzpatrick",364763],["Sam Burns",125523],["Patrick Cantlay",78806]],[["Scottie Scheffler",364763],["Brooks Koepka",34186],["Tommy Fleetwood","MC"]]],"totals":[1854348,2441051,622231,766204,34186,861471,2566573,125523,569092,398949]},{"name":"Charles Schwab Challenge","major":false,"dates":"May 28-31","purse":"9.9M","picks":[[["Rickie Fowler","MC"],["Keegan Bradley",47237],["Harry Hall","MC"]],[["Alex Smalley",524700],["Ben Griffin",524700],["Pierceson Coody",92400]],[["David Puig","DNP"],["Brian Harman",92400],["Ryan Gerard",249975]],[["Gary Woodland",322988],["JJ Spaun",322988],["Rickie Fowler","MC"]],[["Alex Smalley",524700],["Rickie Fowler","MC"],["Sam Ryder","MC"]],[["Pierceson Coody",92400],["Brian Harman",92400],["Andrew Novak","USED"]],[["Akshay Bhatia",69300],["Gary Woodland",322988],["JJ Spaun",322988]],[["JJ Spaun",322988],["Alex Smalley",524700],["Sungjae Im","MC"]],[["Pierceson Coody",92400],["Andrew Putnam",141075],["Mac Meissner",524700]],[["Justin Thomas",193875],["JJ Spaun",322988],["Sungjae Im","MC"]]],"totals":[47237,1141800,342375,645976,524700,184800,715276,847688,758175,516863]},{"name":"Memorial Tournament","major":false,"dates":"Jun 4-7","purse":"20M","picks":[[["Tommy Fleetwood",920000],["Justin Rose",401800],["Min Woo Lee","MC"]],[["Aaron Rai",269333],["Alex Noren",600000],["Harris English",319000]],[["Ben Griffin","MC"],["Harris English",319000],["Tyrrell Hatton","DNP"]],[],[],[["Justin Thomas",269333],["Gary Woodland",99000],["Aaron Rai",269333]],[["Corey Conners",49000],["Shane Lowry",200200],["Sungjae Im",122500]],[["Matt Fitzpatrick",99000],["Kurt Kitayama",200200],["Maverick McNealy",535000]],[["Aaron Rai",269333],["Kristoffer Reitan",730000],["Alex Fitzpatrick",730000]],[["Rory McIlroy",401800],["Patrick Cantlay",319000],["Ben Griffin","MC"]]],"totals":[1321800,1188333,319000,0,0,637666,371700,834200,1729333,720800]},{"name":"RBC Canadian Open","major":false,"dates":"Jun 11-14","purse":"9.8M","picks":[[["Ryan Fox",286650],["Brooks Koepka","WD"],["Max Greyserman","MC"]],[["Kristoffer Reitan",21854],["Wyndham Clark",218050],["Shane Lowry",58854]],[["Gary Woodland","DNP"],["Samuel Stevens","DNP"],["Pierceson Coody","DNP"]],[["Alex Noren","MC"],["Aaron Rai","MC"],["Jordan Smith","MC"]],[],[["Wyndham Clark",218050],["Harry Hall",40670],["Andrew Putnam","MC"]],[["Alex Fitzpatrick",96857],["Sam Burns",96857],["Wyndham Clark",218050]],[["Wyndham Clark",218050],["Kristoffer Reitan",21854],["Aaron Rai","MC"]],[["Wyndham Clark",218050],["Eric Cole","MC"],["Aldrich Potgieter",286650]],[["Alex Fitzpatrick",96857],["Aldrich Potgieter",286650],["Kristoffer Reitan",21854]]],"totals":[286650,298758,0,0,0,258720,411764,239904,504700,405361]},{"name":"U.S. Open","major":true,"dates":"June 18-21","purse":"TBD","picks":[[["JJ Spaun","MC"],["Aaron Rai",405862],["Patrick Reed","MC"]],[["Tommy Fleetwood",405862],["Justin Thomas",280966],["Tyrrell Hatton",617090]],[["Tommy Fleetwood",405862],["Kristoffer Reitan","MC"],["Patrick Reed","MC"]],[["Jon Rahm","MC"],["Matt Fitzpatrick",230220],["Tyrrell Hatton",617090]],[["Justin Thomas",280966],["Wyndham Clark",4500000],["Jon Rahm","MC"]],[["Jon Rahm","MC"],["Joaquin Niemann",617090],["Tyrrell Hatton",617090]],[["Brooks Koepka","MC"],["Joaquin Niemann",617090],["Patrick Reed","MC"]],[["Rory McIlroy",128756],["Tommy Fleetwood",405862],["Patrick Reed","MC"]],[["Tyrrell Hatton",617090],["Patrick Reed","MC"],["Chris Gotterup",72592]],[["Justin Rose",405862],["Jon Rahm","MC"],["Aaron Rai",405862]]],"totals":[405862,1303918,405862,847310,4780966,1234180,617090,534618,689682,811724]},{"name":"Travelers Championship","major":false,"dates":"June 25-28","purse":"20M","picks":[[["Akshay Bhatia",760000],["Robert MacIntyre",520000],["Chris Gotterup",114625]],[["Ryan Gerard",64000],["JT Poston",38000],["Alex Fitzpatrick",623333]],[],[["Brian Harman",154500],["Sam Burns",440000],["Denny McCarthy",310000]],[["Brian Harman",154000],["JJ Spaun",623333],["Keegan Bradley",310000]],[["Ryan Gerard",64000],["Adam Scott",40500],["JT Poston",38000]],[["Brian Harman",154500],["Keegan Bradley",310000],["Aaron Rai",114625]],[["Keegan Bradley",310000],["Viktor Hovland",3600000],["Alex Fitzpatrick",623333]],[["Justin Thomas",310000],["Si Woo Kim",64000],["Maverick McNealy",44250]],[["Xander Schauffele",46750],["Wyndham Clark",760000],["Adam Scott",40500]]],"totals":[1394625,725333,0,904500,1087333,142500,579125,4533333,418250,847250]},{"name":"John Deere Classic","major":false,"dates":"July 2-5","purse":"8.8M","picks":[[["JT Poston",21359],["Tom Kim",26206],["Emiliano Grillo",66189]],[["Eric Cole",36520],["Andrew Novak","MC"],["Jackson Koivun","MC"]],[],[["Eric Cole",36520],["JT Poston",21359],["Michael Thorbjornsen","MC"]],[],[],[["Tom Kim",26606],["Denny McCarthy","MC"],["Jackson Koivun","MC"]],[["Tom Kim",26606],["Jacob Bridgeman",66189],["Jackson Koivun","MC"]],[["Michael Thorbjornsen","MC"],["Tom Kim",26606],["Jackson Koivun","MC"]],[]],"totals":[113754,36520,0,57879,0,0,26606,92795,26606,0]},{"name":"Genesis Scottish Open","major":false,"dates":"July 9-12","purse":"9M","picks":[[["Tom Kim","USED"],["Kurt Kitayama",37455],["Eugenio Chacarra",27231]],[["Patrick Reed",153450],["Tom Kim",1575000],["Marco Penge","MC"]],[],[],[],[["Kristoffer Reitan","MC"],["Marco Penge","MC"],["Haotong Li","MC"]],[["Robert MacIntyre",431888],["Eugenio Chacarra",27231],["Ryan Fox",65363]],[],[["JJ Spaun",37455],["Angel Ayora","MC"],["Eugenio Chacarra",27231]],[["Kurt Kitayama",37455],["Shane Lowry","MC"],["Tyrrell Hatton",123750]]],"totals":[64686,1728450,0,0,0,0,524482,0,64686,161205]},{"name":"The Open Championship","major":true,"dates":"July 16-19","purse":"TBD","picks":[[["Tyrrell Hatton",null],["Maverick McNealy",null],["Adrian Meronk",null]],[["Justin Rose",null],["Hideki Matsuyama",null],["Joaquin Niemann",null]],[],[["Robert MacIntyre",null],["Harris English",null],["Ryan Fox",null]],[],[],[["Rory McIlroy",null],["Tyrrell Hatton",null],["Cam Smith",null]],[["Cam Smith",null],["Ben Griffin",null],["Joaquin Niemann",null]],[["Cam Smith",null],["Brian Harman",null],["Rasmus Hojgaard",null]],[["Viktor Hovland",null],["Brian Harman",null],["Joaquin Niemann",null]]],"totals":[null,null,null,null,null,null,null,null,null,null]}]};
+const P=DATA.players,E=DATA.events,$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const full=n=>'$'+Math.round(n).toLocaleString('en-US');
+const short=n=>n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+Math.round(n/1e3)+'K':'$'+n;
+const scored=E.filter(e=>e.totals.some(t=>t!==null));
+const totals=P.map((_,i)=>scored.reduce((s,e)=>s+(e.totals[i]||0),0));
+const order=P.map((_,i)=>i).sort((a,b)=>totals[b]-totals[a]);
+const missed=P.map((_,i)=>E.filter(e=>e.picks[i].length===0).length);
+let me=order[0],ev=4;
+
+function standings(){
+  const max=totals[order[0]];
+  $('standnote').textContent='Through '+scored.length+' of '+E.length+' events. Results for '+E.filter(e=>!scored.includes(e)).map(e=>e.name).join(', ')+' were never entered in the sheet.';
+  $('stand').innerHTML=order.map((i,r)=>{
+    const best=scored.reduce((b,e)=>(e.totals[i]||0)>(b.totals[i]||0)?e:b,scored[0]);
+    return `<button class="srow" data-p="${i}" aria-pressed="${i===me}"><span class="rk">${r+1}</span><span class="nm">${esc(P[i])}</span><span class="bar"><i style="width:${(totals[i]/max*100).toFixed(1)}%"></i></span><span class="amt num">${full(totals[i])}</span><span class="sub">Best week ${short(best.totals[i])} at ${esc(best.name)}${missed[i]?' · missed '+missed[i]+' event'+(missed[i]>1?'s':''):''}</span></button>`;
+  }).join('');
+}
+
+function chart(){
+  const W=900,H=340,L=46,R=92,T=14,B=30,n=scored.length;
+  const cum=P.map((_,i)=>{let s=0;return scored.map(e=>s+=(e.totals[i]||0))});
+  const max=Math.ceil(Math.max(...cum.map(c=>c[n-1]))/5e6)*5e6;
+  const x=k=>L+(W-L-R)*k/(n-1),y=v=>T+(H-T-B)*(1-v/max);
+  const path=c=>c.map((v,k)=>(k?'L':'M')+x(k).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Running prize money by event for each player"><g class="axis">`;
+  for(let v=0;v<=max;v+=5e6)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">$${v/1e6}M</text>`;
+  scored.forEach((e,k)=>{if(k%3===0||k===n-1)s+=`<text x="${x(k)}" y="${H-10}" text-anchor="middle">Wk ${k+1}</text>`});
+  s+='</g>';
+  P.forEach((_,i)=>{if(i!==me)s+=`<path d="${path(cum[i])}" fill="none" stroke="var(--ghost)" stroke-width="1.5" stroke-linejoin="round"/>`});
+  s+=`<path d="${path(cum[me])}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s+=`<circle cx="${x(n-1)}" cy="${y(cum[me][n-1])}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
+  s+=`<text x="${x(n-1)+9}" y="${y(cum[me][n-1])+5}" fill="var(--ink)" style="font:600 14px var(--body)">${esc(P[me])}</text>`;
+  s+=`<line id="xh" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><circle id="xd" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  s+=`<rect id="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;
+  $('chart').innerHTML=s;
+  const svg=$('chart').firstChild,hit=svg.querySelector('#hit'),xh=svg.querySelector('#xh'),xd=svg.querySelector('#xd'),tip=$('tip');
+  const move=evt=>{
+    const r=svg.getBoundingClientRect(),px=(evt.clientX-r.left)/r.width*W;
+    const k=Math.max(0,Math.min(n-1,Math.round((px-L)/(W-L-R)*(n-1))));
+    const rank=1+P.filter((_,i)=>cum[i][k]>cum[me][k]).length;
+    xh.setAttribute('x1',x(k));xh.setAttribute('x2',x(k));xh.setAttribute('visibility','visible');
+    xd.setAttribute('cx',x(k));xd.setAttribute('cy',y(cum[me][k]));xd.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>Wk ${k+1} · ${esc(scored[k].name)}</b><br>${esc(P[me])}: ${full(cum[me][k])} (place ${rank})<br>This week: ${full(scored[k].totals[me]||0)}`;
+    tip.style.display='block';
+    const wrap=tip.parentNode.getBoundingClientRect();
+    let left=x(k)/W*r.width+r.left-wrap.left+12;
+    if(left+tip.offsetWidth>wrap.width-8)left=left-tip.offsetWidth-24;
+    tip.style.left=Math.max(4,left)+'px';tip.style.top=(y(cum[me][k])/H*r.height+r.top-wrap.top-10)+'px';
+  };
+  hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);
+  hit.addEventListener('pointerleave',()=>{tip.style.display='none';xh.setAttribute('visibility','hidden');xd.setAttribute('visibility','hidden')});
+}
+
+function pill(r){
+  if(typeof r==='number')return r>0?`<span class="pill money">${full(r)}</span>`:`<span class="pill">$0</span>`;
+  if(r==='MC')return '<span class="pill">Missed cut</span>';
+  if(r==='WD')return '<span class="pill warn">Withdrew</span>';
+  if(r==='DNP')return '<span class="pill warn">Not in field</span>';
+  if(r==='USED')return '<span class="pill crit">Already used</span>';
+  return '<span class="pill">No result entered</span>';
+}
+function events(){
+  $('evchips').innerHTML=E.map((e,k)=>`<button class="chip" data-e="${k}" aria-pressed="${k===ev}"><span class="wk">${k+1}</span>${esc(e.name)}</button>`).join('');
+  const e=E[ev],has=e.totals.some(t=>t!==null);
+  const purse=/\d/.test(e.purse)?'$'+e.purse.replace('M',' million')+' purse':'';
+  $('evhead').innerHTML=`<h3>${esc(e.name)}</h3><span class="muted">${esc(e.dates)}${e.major?' · Major':''}${purse?' · '+purse:''}${has?'':' · results never entered'}</span>`;
+  const idx=P.map((_,i)=>i).sort((a,b)=>(e.totals[b]||0)-(e.totals[a]||0));
+  const top=has?Math.max(...e.totals.map(t=>t||0)):-1;
+  $('cards').innerHTML=idx.map(i=>{
+    const pk=e.picks[i];
+    return `<div class="panel card${i===me?' me':''}"><div class="top"><span><b>${esc(P[i])}</b>${has&&top>0&&(e.totals[i]||0)===top?' <span class="win">Week winner</span>':''}</span><span class="num">${has?full(e.totals[i]||0):''}</span></div>`+
+      (pk.length?pk.map(o=>`<div class="pick"><span>${esc(o[0])}</span>${pill(o[1])}</div>`).join(''):'<div class="nopick">No pick submitted</div>')+'</div>';
+  }).join('');
+}
+
+function tiles(){
+  let np=0,used=0,dnp=0;
+  E.forEach(e=>e.picks.forEach(p=>{if(!p.length)np++;p.forEach(o=>{if(o[1]==='USED')used++;if(o[1]==='DNP')dnp++})}));
+  const t=[[np,'missed weeks','Someone had no pick in by the deadline. Text reminders go to anyone who has not picked.'],
+    [used,'repeat picks','A golfer was picked a second time and scored nothing. The pick screen blocks used golfers.'],
+    [dnp,'picks not in the field','The golfer was not playing that week. You would choose from the real field.'],
+    [scored.length*P.length,'weekly totals typed by hand','Mike looked up and entered every one. Prize money would come in automatically.']];
+  $('tiles').innerHTML=t.map(x=>`<div class="panel tile"><span class="num">${x[0]}</span><b>${x[1]}</b><span class="muted">${x[2]}</span></div>`).join('');
+}
+
+function phone(){
+  const last=E.length-1,used={};
+  E.slice(0,last).forEach(e=>e.picks[me].forEach(o=>{if(!(o[0] in used))used[o[0]]=e.name}));
+  const count={};E[last].picks.forEach(p=>p.forEach(o=>count[o[0]]=(count[o[0]]||0)+1));
+  let field=Object.keys(count).sort((a,b)=>count[b]-count[a]||a.localeCompare(b));
+  const u=field.filter(g=>g in used).slice(0,4),f=field.filter(g=>!(g in used)).slice(0,9-u.length);
+  field=field.filter(g=>u.includes(g)||f.includes(g));
+  let sel=0;
+  $('mockwho').textContent='Preview: '+P[me]+' picking for '+E[last].name+'.';
+  $('phone').innerHTML=`<div class="bar2"><b>${esc(E[last].name)}</b><small class="muted">Locks Wed 11:59 PM</small></div><small class="muted">Sample of the field. Pick 3.</small>`+
+    field.map(g=>{
+      if(g in used)return `<div class="g used"><span>${esc(g)}</span><small>Used · ${esc(used[g])}</small></div>`;
+      const s=sel<2;if(s)sel++;
+      return `<div class="g${s?' sel':''}"><span>${esc(g)}</span><small>${s?'Selected':''}</small></div>`;
+    }).join('')+`<div class="fake" aria-hidden="true">Save picks (2 of 3 chosen)</div>`;
+}
+
+function render(){standings();chart();events();phone()}
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-p]'),c=e.target.closest('[data-e]');
+  if(p){me=+p.dataset.p;render()}
+  if(c){ev=+c.dataset.e;events();const b=$('evchips').children[ev];b.focus();}
+});
+tiles();render();
+</script>
+</body>
+</html>
