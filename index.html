@@ -190,7 +190,7 @@ function standings(){
 }
 
 function chart(){
-  const W=900,H=340,L=46,R=92,T=14,B=30,n=scored.length;
+  const narrow=$('chart').clientWidth<560,W=narrow?520:900,H=narrow?400:340,L=46,R=narrow?70:92,T=14,B=30,n=scored.length;
   const cum=P.map((_,i)=>{let s=0;return scored.map(e=>s+=(e.totals[i]||0))});
   const max=Math.ceil(Math.max(...cum.map(c=>c[n-1]))/5e6)*5e6;
   const x=k=>L+(W-L-R)*k/(n-1),y=v=>T+(H-T-B)*(1-v/max);
@@ -279,7 +279,7 @@ document.addEventListener('click',e=>{
   if(p){me=+p.dataset.p;render()}
   if(c){ev=+c.dataset.e;events();const b=$('evchips').children[ev];b.focus();}
 });
-tiles();render();
+tiles();render();let rw=0;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(chart,150)});
 </script>
 </body>
 </html>
